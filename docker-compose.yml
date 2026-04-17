@@ -1,0 +1,52 @@
+services:
+  mysql:
+    image: mysql:8.4
+    container_name: recruitment-mysql
+    environment:
+      MYSQL_DATABASE: recruitment_db
+      MYSQL_ROOT_PASSWORD: root
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+
+  backend:
+    build:
+      context: ./backend
+    container_name: recruitment-backend
+    environment:
+      DB_HOST: mysql
+      DB_PORT: 3306
+      DB_NAME: recruitment_db
+      DB_USERNAME: root
+      DB_PASSWORD: root
+      APP_FRONTEND_URLS: http://localhost:5173,http://127.0.0.1:5173
+      JWT_SECRET: VGhpc0lzQVNlY3VyZURlZmF1bHRKV1RTZWNyZXRLZXlGb3JMb2NhbFN0YXJ0dXA=
+      MAIL_HOST: mailpit
+      MAIL_PORT: 1025
+    depends_on:
+      - mysql
+      - mailpit
+    ports:
+      - "8080:8080"
+    volumes:
+      - ./uploads:/app/uploads
+
+  frontend:
+    build:
+      context: ./frontend
+    container_name: recruitment-frontend
+    depends_on:
+      - backend
+    ports:
+      - "5173:80"
+
+  mailpit:
+    image: axllent/mailpit:v1.20
+    container_name: recruitment-mailpit
+    ports:
+      - "1025:1025"
+      - "8025:8025"
+
+volumes:
+  mysql_data:
